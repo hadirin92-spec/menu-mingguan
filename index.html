@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ff6b35" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Menu Mingguan" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Menu Mingguan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --primary: #ff6b35;
+    --primary-dark: #e55a2b;
+    --secondary: #2ec4b6;
+    --bg: #fff8f3;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-light: #6c7280;
+    --border: #f0e6dd;
+    --shadow: 0 4px 20px rgba(255, 107, 53, 0.08);
+    --shadow-lg: 0 10px 40px rgba(255, 107, 53, 0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(at 20% 0%, #ffe0d0 0px, transparent 50%),
+                      radial-gradient(at 80% 100%, #d4f5f0 0px, transparent 50%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    padding-bottom: 80px;
+  }
+  header { text-align: center; margin-bottom: 16px; padding: 20px 16px 8px; position: relative; }
+  .gear-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    background: var(--card);
+    border: none;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .gear-btn:active { transform: rotate(30deg) scale(0.95); }
+  header h1 {
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  header p { color: var(--text-light); font-size: 0.9rem; }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  .main-tabs {
+    display: flex;
+    background: var(--card);
+    border-radius: 999px;
+    padding: 5px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .main-tab {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .main-tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.25);
+  }
+
+  /* Week navigator */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .week-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-family: inherit;
+    line-height: 1;
+  }
+  .week-nav-btn:active { transform: scale(0.92); }
+  .week-nav-label {
+    flex: 1;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .week-nav-label .sub {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-light);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .week-today {
+    display: block;
+    margin: 0 auto 14px;
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 12px;
+    font-family: inherit;
+  }
+  .week-today.hidden { display: none; }
+
+  /* Day tabs */
+  .day-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0 12px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+    min-width: 58px;
+    position: relative;
+  }
+  .day-tab .day-name {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .day-tab .day-date {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .day-tab.today {
+    border-color: var(--secondary);
+  }
+  .day-tab.today .day-date { color: var(--secondary); }
+  .day-tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    transform: scale(1.05);
+    border-color: transparent;
+  }
+  .day-tab.active .day-name,
+  .day-tab.active .day-date { color: white; }
+  .day-tab.has-menu::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--secondary);
+    border-radius: 50%;
+    position: absolute;
+    bottom: 4px;
+  }
+  .day-tab.active.has-menu::after { background: white; }
+
+  .meals { display: flex; flex-direction: column; gap: 16px; }
+  .meal-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .meal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .meal-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex: 1;
+    min-width: 0;
+  }
+  .meal-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    background: #fff3e0;
+    flex-shrink: 0;
+  }
+  .meal-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .meal-header-actions { display: flex; gap: 4px; align-items: center; }
+
+  .btn {
+    border: none;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary { background: #f5f5f7; color: var(--text); }
+  .btn-whatsapp { background: #25d366; color: white; }
+  .btn-ghost { background: transparent; color: var(--text-light); padding: 8px 12px; }
+  .btn-icon-sm {
+    padding: 6px 8px;
+    background: transparent;
+    color: var(--text-light);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .btn-icon-sm:hover { background: #f5f5f7; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; }
+  .btn-block { width: 100%; justify-content: center; }
+
+  .add-session-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .add-session-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .menu-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .menu-card-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    background: #f5f5f7;
+  }
+  .menu-card-body { padding: 14px; }
+  .menu-card-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .menu-card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: #f5f5f7;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    text-decoration: none;
+  }
+  .badge.video { background: #ffe0e0; color: #d32f2f; }
+  .badge.uses { background: #e0f2fe; color: #0369a1; }
+  .menu-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .menu-card-actions .btn { padding: 8px 12px; font-size: 0.82rem; }
+
+  .empty-meal {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Bank Resipi */
+  .bank-toolbar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+  .search-box { flex: 1; position: relative; }
+  .search-box input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    background: var(--card);
+    font-family: inherit;
+    -webkit-appearance: none;
+  }
+  .search-box input:focus { outline: none; border-color: var(--primary); }
+  .search-box::before {
+    content: '🔍';
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.95rem;
+  }
+  .bank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .bank-card {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .bank-card-image {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #f5f5f7, #e8e8ea);
+    display: block;
+  }
+  .bank-card-image.placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    color: var(--text-light);
+  }
+  .bank-card-body { padding: 12px; }
+  .bank-card-name {
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+    word-break: break-word;
+  }
+  .bank-card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .bank-card-actions .btn { padding: 6px 10px; font-size: 0.78rem; flex: 1; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state h3 { margin-bottom: 8px; color: var(--text); }
+
+  /* Shopping */
+  .shopping-trigger {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 14px;
+    font-size: 0.95rem;
+    background: linear-gradient(135deg, #25d366, #1ea952);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+    font-family: inherit;
+  }
+  .shopping-trigger:active { transform: scale(0.98); }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filter-chip {
+    padding: 6px 12px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-light);
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .filter-chip.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .filter-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .filter-quickbar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .filter-quickbar button {
+    font-size: 0.75rem;
+    padding: 5px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text-light);
+    font-weight: 600;
+  }
+  .filter-quickbar button:hover { color: var(--primary); border-color: var(--primary); }
+  .mode-toggle {
+    display: flex;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 14px;
+    border: 1.5px solid var(--border);
+  }
+  .mode-toggle button {
+    flex: 1;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mode-toggle button.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .shopping-list {
+    max-height: 50vh;
+    overflow-y: auto;
+    margin-bottom: 14px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+  }
+  .shopping-group { margin-bottom: 14px; }
+  .shopping-group:last-child { margin-bottom: 0; }
+  .shopping-group-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+    padding: 0 4px;
+  }
+  .shopping-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--card);
+    border-radius: 8px;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .shopping-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--secondary);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .shopping-item.checked { opacity: 0.5; }
+  .shopping-item.checked .shopping-text { text-decoration: line-through; }
+  .shopping-text { flex: 1; word-break: break-word; }
+  .shopping-count {
+    font-size: 0.75rem;
+    color: var(--secondary);
+    font-weight: 700;
+    background: #d4f5f0;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .shopping-summary {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 0;
+  }
+  .modal-backdrop.show { display: flex; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    max-width: 600px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px;
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 16px; }
+  .modal h2 { font-size: 1.3rem; margin-bottom: 18px; text-align: center; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-family: inherit;
+    background: var(--bg);
+    transition: border 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus { outline: none; border-color: var(--primary); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group .hint { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; }
+
+  .image-preview {
+    width: 100%;
+    height: 160px;
+    border-radius: var(--radius-sm);
+    background: var(--bg) center/cover no-repeat;
+    border: 2px dashed var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-top: 8px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .image-preview.has-image { border-style: solid; }
+
+  .emoji-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .emoji-option {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .emoji-option:hover { border-color: var(--primary); }
+  .emoji-option.selected { border-color: var(--primary); background: #fff3e0; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+    padding-top: 10px;
+    flex-wrap: wrap;
+  }
+  .modal-actions .btn { flex: 1; min-width: 100px; justify-content: center; }
+
+  /* Picker list */
+  .picker-search { margin-bottom: 12px; }
+  .picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    padding-right: 4px;
+  }
+  .picker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg);
+  }
+  .picker-item:hover, .picker-item:active {
+    border-color: var(--primary);
+    background: #fff3e0;
+  }
+  .picker-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #f5f5f7, #e8e8ea);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+  }
+  .picker-info { flex: 1; min-width: 0; }
+  .picker-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .picker-meta { font-size: 0.75rem; color: var(--text-light); }
+  .picker-add { color: var(--primary); font-size: 1.3rem; font-weight: 700; }
+
+  /* Detail view */
+  .detail-section { margin-bottom: 18px; }
+  .detail-section h3 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+  .detail-section .content {
+    background: var(--bg);
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    white-space: pre-wrap;
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+  .detail-image {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+  }
+  .video-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fff3e0;
+    border-radius: var(--radius-sm);
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  /* Calorie / nutrition */
+  .daily-summary {
+    background: linear-gradient(135deg, #fff3e0, #ffe0d0);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .daily-summary.empty { display: none; }
+  .daily-summary-main { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+  .daily-summary-main strong { font-size: 1.4rem; color: var(--primary); margin-right: 4px; }
+  .daily-summary-macros { display: flex; gap: 12px; font-size: 0.78rem; color: var(--text); font-weight: 600; flex-wrap: wrap; }
+  .daily-summary-warn { color: #b45309; font-size: 0.75rem; }
+
+  .calorie-badge {
+    background: linear-gradient(135deg, #fff3e0, #ffd9c0);
+    color: #c2410c;
+    font-weight: 700;
+  }
+  .calorie-badge.unknown { background: #f5f5f7; color: var(--text-light); font-weight: 600; cursor: pointer; }
+
+  .calorie-section {
+    background: linear-gradient(135deg, #fff3e0, #ffe0d0);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .calorie-empty { text-align: center; padding: 8px; }
+  .calorie-empty .icon-big { font-size: 1.8rem; margin-bottom: 8px; }
+  .calorie-empty p { font-size: 0.9rem; color: var(--text); margin-bottom: 10px; }
+  .calorie-empty .servings-input {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; padding: 6px 12px; border-radius: 999px;
+    margin-bottom: 12px; font-size: 0.85rem;
+  }
+  .calorie-empty .servings-input input {
+    width: 50px; border: none; background: transparent; font-size: 1rem;
+    font-weight: 700; text-align: center; -webkit-appearance: none;
+    font-family: inherit;
+  }
+  .calorie-empty .servings-input input:focus { outline: none; }
+
+  .calorie-display { }
+  .calorie-big { text-align: center; margin-bottom: 4px; }
+  .calorie-big .num {
+    font-size: 2.2rem; font-weight: 800; color: var(--primary);
+    line-height: 1;
+  }
+  .calorie-big .unit { font-size: 0.85rem; color: var(--text-light); margin-left: 6px; }
+  .calorie-meta { text-align: center; font-size: 0.78rem; color: var(--text-light); margin-bottom: 16px; }
+
+  .macro-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px; font-size: 0.85rem;
+  }
+  .macro-label { width: 80px; font-weight: 600; font-size: 0.82rem; }
+  .macro-bar {
+    flex: 1; height: 8px; background: rgba(255,255,255,0.6);
+    border-radius: 999px; overflow: hidden;
+  }
+  .macro-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+  .macro-bar-fill.protein { background: linear-gradient(90deg, #2ec4b6, #1ea29a); }
+  .macro-bar-fill.carbs { background: linear-gradient(90deg, #ff6b35, #e55a2b); }
+  .macro-bar-fill.fat { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .macro-value {
+    min-width: 46px; text-align: right; font-weight: 700;
+    font-size: 0.85rem; color: var(--text);
+  }
+
+  .calorie-notes {
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.65);
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    margin-top: 12px;
+    line-height: 1.4;
+  }
+  .calorie-actions {
+    display: flex; gap: 8px; justify-content: center; margin-top: 14px;
+  }
+  .calorie-actions .btn { font-size: 0.78rem; padding: 6px 12px; }
+
+  .spinner {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border: 3px solid rgba(255,107,53,0.2);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-bottom: 10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--text);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    z-index: 200;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.3s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 600px) {
+    body { padding: 24px; }
+    .modal-backdrop { align-items: center; padding: 20px; }
+    .modal { border-radius: 24px; }
+    .menu-card-image { height: 220px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <button class="gear-btn" onclick="openSettings()" title="Tetapan">⚙️</button>
+      <h1>🍽️ Menu Mingguan</h1>
+      <p>Rancang menu makanan keluarga</p>
+    </header>
+
+    <div class="main-tabs">
+      <button class="main-tab active" data-view="mingguan">📅 Mingguan</button>
+      <button class="main-tab" data-view="bank">📚 Bank Resipi</button>
+    </div>
+
+    <!-- View: Mingguan -->
+    <div id="view-mingguan">
+      <div class="week-nav">
+        <button class="week-nav-btn" id="weekPrev" title="Minggu sebelum">‹</button>
+        <div class="week-nav-label" id="weekLabel"></div>
+        <button class="week-nav-btn" id="weekNext" title="Minggu seterusnya">›</button>
+      </div>
+      <button class="week-today" id="weekToday">↩ Pergi ke Minggu Ini</button>
+
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="daily-summary empty" id="dailySummary"></div>
+      <button class="shopping-trigger" onclick="openShopping()">🛒 Jana Senarai Beli-Belah</button>
+      <div class="meals" id="meals"></div>
+      <button class="add-session-btn" onclick="openSessionEdit()">+ Tambah Sesi Makan</button>
+    </div>
+
+    <!-- View: Bank Resipi -->
+    <div id="view-bank" style="display:none">
+      <div class="bank-toolbar">
+        <div class="search-box">
+          <input type="text" id="bankSearch" placeholder="Cari resipi..." />
+        </div>
+        <button class="btn btn-primary" onclick="openResipiEdit()">+ Resipi</button>
+      </div>
+      <div class="bank-grid" id="bankGrid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Session Edit -->
+  <div class="modal-backdrop" id="sessionModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="sessionTitle">Tambah Sesi Makan</h2>
+      <form id="sessionForm">
+        <div class="form-group">
+          <label>Nama Sesi *</label>
+          <input type="text" id="sessionLabel" required maxlength="30" placeholder="Contoh: Minum Petang" />
+        </div>
+        <div class="form-group">
+          <label>Icon</label>
+          <input type="text" id="sessionIcon" maxlength="4" placeholder="🍵" />
+          <div class="hint">Klik salah satu di bawah atau taip emoji sendiri</div>
+          <div class="emoji-picker" id="emojiPicker"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deleteSessionBtn" style="display:none">🗑️ Padam</button>
+          <button type="button" class="btn btn-secondary" onclick="closeSessionEdit()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Picker -->
+  <div class="modal-backdrop" id="pickerModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="pickerTitle">Pilih Resipi</h2>
+      <div class="picker-search search-box">
+        <input type="text" id="pickerSearch" placeholder="Cari resipi..." />
+      </div>
+      <div class="picker-list" id="pickerList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closePicker()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="openResipiEditFromPicker()">+ Resipi Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Resipi -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="editTitle">Tambah Resipi</h2>
+      <form id="resipiForm">
+        <div class="form-group">
+          <label>Nama Resipi *</label>
+          <input type="text" id="resipiName" required placeholder="Contoh: Nasi Lemak Sambal Ikan Bilis" />
+        </div>
+        <div class="form-group">
+          <label>Gambar</label>
+          <input type="file" id="resipiImage" accept="image/*" style="display:none" />
+          <div class="image-preview" id="imagePreview">📷 Klik untuk pilih gambar</div>
+          <div class="hint">Gambar disimpan dalam browser anda</div>
+        </div>
+        <div class="form-group">
+          <label>Link Video (YouTube/TikTok/dll)</label>
+          <input type="url" id="resipiVideo" placeholder="https://youtube.com/..." />
+        </div>
+        <div class="form-group">
+          <label>Bilangan Hidangan</label>
+          <input type="number" id="resipiServings" min="1" max="50" placeholder="4" />
+          <div class="hint">Untuk pengiraan kalori per hidangan (kosongkan = guna default)</div>
+        </div>
+        <div class="form-group">
+          <label>Bahan-bahan</label>
+          <textarea id="resipiIngredients" placeholder="2 cawan beras&#10;3 ulas bawang putih&#10;1 sudu garam&#10;..."></textarea>
+          <div class="hint">Satu bahan satu baris</div>
+        </div>
+        <div class="form-group">
+          <label>Cara Masak</label>
+          <textarea id="resipiSteps" placeholder="1. Basuh beras...&#10;2. Tumis bawang...&#10;3. ..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeEdit()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detail -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="detailName"></h2>
+      <img id="detailImage" class="detail-image" style="display:none" />
+      <a id="detailVideo" class="video-link" style="display:none" target="_blank" rel="noopener">
+        ▶️ Tonton Video Resepi
+      </a>
+      <div class="calorie-section" id="calorieSection"></div>
+      <div class="detail-section">
+        <h3>🛒 Bahan-bahan</h3>
+        <div class="content" id="detailIngredients"></div>
+      </div>
+      <div class="detail-section">
+        <h3>👨‍🍳 Cara Masak</h3>
+        <div class="content" id="detailSteps"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeDetail()">Tutup</button>
+        <button type="button" class="btn btn-whatsapp" id="shareWaBtn">📱 Share WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>⚙️ Tetapan</h2>
+
+      <div class="form-group">
+        <label>🔑 Claude API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off" />
+        <div class="hint">
+          Dapat key percuma di <a href="https://console.anthropic.com" target="_blank" rel="noopener" style="color:var(--primary)">console.anthropic.com</a>.
+          Key disimpan dalam browser anda sahaja - jangan share device.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>🍽️ Bilangan Hidangan Default</label>
+        <input type="number" id="defaultServingsInput" min="1" max="50" value="4" />
+        <div class="hint">Berapa orang makan (untuk kira kalori per hidangan)</div>
+      </div>
+
+      <div class="form-group">
+        <label>🎯 Target Kalori Harian (kcal)</label>
+        <input type="number" id="dailyTargetInput" min="500" max="5000" step="100" value="2000" />
+        <div class="hint">Untuk bandingkan dengan total kalori sehari</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeSettings()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Shopping -->
+  <div class="modal-backdrop" id="shoppingModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>🛒 Senarai Beli-Belah</h2>
+
+      <div class="filter-label">Pilih Hari</div>
+      <div class="filter-row" id="filterDays"></div>
+      <div class="filter-quickbar">
+        <button type="button" onclick="setShoppingDays('all')">Semua</button>
+        <button type="button" onclick="setShoppingDays('none')">Buang Semua</button>
+        <button type="button" onclick="setShoppingDays('today')">Hari Ini</button>
+      </div>
+
+      <div class="filter-label">Sesi Makan</div>
+      <div class="filter-row" id="filterMeals"></div>
+
+      <div class="mode-toggle">
+        <button data-mode="flat" class="active">📝 Senarai Ringkas</button>
+        <button data-mode="menu">📋 Ikut Menu</button>
+      </div>
+
+      <div class="shopping-summary" id="shoppingSummary"></div>
+      <div class="shopping-list" id="shoppingList"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeShopping()">Tutup</button>
+        <button type="button" class="btn btn-secondary" onclick="copyShoppingList()">📋 Copy</button>
+        <button type="button" class="btn btn-whatsapp" onclick="shareShoppingWA()">📱 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const DAY_NAMES = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+  const DAY_SHORT = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
+  const MONTH_NAMES = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+  const MONTH_SHORT = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+
+  const DEFAULT_MEALS = [
+    { key: 'sarapan', label: 'Sarapan', icon: '🌅' },
+    { key: 'tengahari', label: 'Tengahari', icon: '☀️' },
+    { key: 'malam', label: 'Malam', icon: '🌙' }
+  ];
+  const EMOJI_SUGGESTIONS = ['🌅','☕','🥐','🍳','☀️','🍱','🍛','🍵','🍰','🥨','🌆','🌙','🍝','🌃','🍔','🍕','🥗','🍜'];
+
+  const KEY_STATE = 'menuMingguan_v3';
+  const KEY_RESIPI = 'resipi_v1';
+  const KEY_MEALCFG = 'mealConfig_v1';
+  const KEY_SETTINGS = 'menuMingguan_settings_v1';
+  const KEY_V2 = 'menuMingguan_v2';
+  const KEY_V1 = 'menuMingguan_v1';
+
+  const AI_MODEL = 'claude-haiku-4-5-20251001';
+
+  // ===== Date helpers =====
+  function isoOf(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  function dateOf(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function mondayOf(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = d.getDay();
+    const off = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + off);
+    return d;
+  }
+  function addDays(date, n) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+  function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+           a.getMonth() === b.getMonth() &&
+           a.getDate() === b.getDate();
+  }
+  function fmtDateShort(date) {
+    return `${date.getDate()} ${MONTH_SHORT[date.getMonth()]}`;
+  }
+  function fmtWeekRange(monday) {
+    const sunday = addDays(monday, 6);
+    if (monday.getMonth() === sunday.getMonth() && monday.getFullYear() === sunday.getFullYear()) {
+      return `${monday.getDate()} – ${sunday.getDate()} ${MONTH_SHORT[sunday.getMonth()]} ${sunday.getFullYear()}`;
+    }
+    if (monday.getFullYear() === sunday.getFullYear()) {
+      return `${monday.getDate()} ${MONTH_SHORT[monday.getMonth()]} – ${sunday.getDate()} ${MONTH_SHORT[sunday.getMonth()]} ${sunday.getFullYear()}`;
+    }
+    return `${fmtDateShort(monday)} ${monday.getFullYear()} – ${fmtDateShort(sunday)} ${sunday.getFullYear()}`;
+  }
+
+  function genId(prefix='r') {
+    return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function slugify(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sesi';
+  }
+
+  // ===== State =====
+  let resipiBank = {};
+  let mealConfig = [];
+  let state = {}; // { [iso]: { [mealKey]: [{slotId, resipiId}] } }
+  let settings = { apiKey: '', defaultServings: 4, dailyTarget: 2000 };
+
+  let currentWeekMonday = mondayOf(new Date());
+  let currentDayIso = isoOf(new Date());
+
+  let editingResipi = null;
+  let editingSession = null;
+  let pickerTarget = null;
+  let pickerSearchTerm = '';
+  let bankSearchTerm = '';
+  let currentImageData = null;
+  let currentDetailResipi = null;
+
+  // ===== Load / Save =====
+  function loadAll() {
+    try { resipiBank = JSON.parse(localStorage.getItem(KEY_RESIPI) || '{}'); } catch (e) { resipiBank = {}; }
+    try {
+      mealConfig = JSON.parse(localStorage.getItem(KEY_MEALCFG) || 'null');
+      if (!Array.isArray(mealConfig) || mealConfig.length === 0) mealConfig = [...DEFAULT_MEALS];
+    } catch (e) { mealConfig = [...DEFAULT_MEALS]; }
+    try { state = JSON.parse(localStorage.getItem(KEY_STATE) || '{}'); } catch (e) { state = {}; }
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY_SETTINGS) || '{}');
+      settings = {
+        apiKey: s.apiKey || '',
+        defaultServings: s.defaultServings || 4,
+        dailyTarget: s.dailyTarget || 2000
+      };
+    } catch (e) {}
+
+    // Migrations
+    if (!localStorage.getItem(KEY_STATE)) {
+      if (localStorage.getItem(KEY_V2)) migrateV2();
+      else if (localStorage.getItem(KEY_V1)) migrateV1();
+    }
+  }
+
+  function migrateV2() {
+    try {
+      const v2 = JSON.parse(localStorage.getItem(KEY_V2) || '{}');
+      const monday = mondayOf(new Date());
+      for (let i = 0; i < 7; i++) {
+        const iso = isoOf(addDays(monday, i));
+        const day = v2[i];
+        if (day) {
+          state[iso] = {};
+          DEFAULT_MEALS.forEach(m => {
+            if (day[m.key] && day[m.key].length) state[iso][m.key] = day[m.key];
+          });
+        }
+      }
+      saveAll();
+      showToast('✅ Data dipindahkan ke tarikh sebenar');
+    } catch (e) { console.warn(e); }
+  }
+
+  function migrateV1() {
+    try {
+      const v1 = JSON.parse(localStorage.getItem(KEY_V1) || '{}');
+      const monday = mondayOf(new Date());
+      for (let i = 0; i < 7; i++) {
+        const iso = isoOf(addDays(monday, i));
+        if (!v1[i]) continue;
+        state[iso] = {};
+        DEFAULT_MEALS.forEach(m => {
+          const items = v1[i][m.key] || [];
+          if (!items.length) return;
+          state[iso][m.key] = [];
+          items.forEach(item => {
+            const id = item.id || genId('r');
+            resipiBank[id] = {
+              id, name: item.name || 'Tanpa Nama',
+              image: item.image || null, video: item.video || '',
+              ingredients: item.ingredients || '', steps: item.steps || '',
+              createdAt: Date.now()
+            };
+            state[iso][m.key].push({ slotId: genId('s'), resipiId: id });
+          });
+        });
+      }
+      saveAll();
+      showToast('✅ Data lama dipindahkan');
+    } catch (e) { console.warn(e); }
+  }
+
+  function saveAll() {
+    try {
+      localStorage.setItem(KEY_RESIPI, JSON.stringify(resipiBank));
+      localStorage.setItem(KEY_MEALCFG, JSON.stringify(mealConfig));
+      localStorage.setItem(KEY_STATE, JSON.stringify(state));
+      localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+    } catch (e) { showToast('⚠️ Storage penuh'); }
+  }
+
+  function getSlots(iso, mealKey) {
+    return state[iso]?.[mealKey] || [];
+  }
+  function ensureDay(iso) {
+    if (!state[iso]) state[iso] = {};
+    return state[iso];
+  }
+  function dayHasMenu(iso) {
+    const day = state[iso];
+    if (!day) return false;
+    return mealConfig.some(m => (day[m.key] || []).length > 0);
+  }
+  function countResipiUses(resipiId) {
+    let count = 0;
+    Object.values(state).forEach(day => {
+      Object.values(day).forEach(slots => {
+        count += slots.filter(s => s.resipiId === resipiId).length;
+      });
+    });
+    return count;
+  }
+
+  // ===== Views =====
+  let currentView = 'mingguan';
+  function switchView(view) {
+    currentView = view;
+    document.querySelectorAll('.main-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    document.getElementById('view-mingguan').style.display = view === 'mingguan' ? '' : 'none';
+    document.getElementById('view-bank').style.display = view === 'bank' ? '' : 'none';
+    render();
+  }
+
+  function render() {
+    if (currentView === 'mingguan') {
+      renderWeekNav();
+      renderDayTabs();
+      renderMeals();
+      renderDailySummary();
+    } else {
+      renderBank();
+    }
+  }
+
+  function renderDailySummary() {
+    const wrap = document.getElementById('dailySummary');
+    if (!wrap) return;
+    let total = 0, protein = 0, carbs = 0, fat = 0, analyzed = 0, missing = 0;
+    mealConfig.forEach(meal => {
+      getSlots(currentDayIso, meal.key).forEach(slot => {
+        const r = resipiBank[slot.resipiId];
+        if (!r) return;
+        if (r.nutrition) {
+          total += r.nutrition.perServing || 0;
+          protein += r.nutrition.protein || 0;
+          carbs += r.nutrition.carbs || 0;
+          fat += r.nutrition.fat || 0;
+          analyzed++;
+        } else { missing++; }
+      });
+    });
+    if (analyzed === 0 && missing === 0) { wrap.classList.add('empty'); return; }
+    wrap.classList.remove('empty');
+    const target = settings.dailyTarget || 2000;
+    const pct = Math.round(total / target * 100);
+    const pctColor = pct > 110 ? '#dc2626' : (pct > 90 ? '#16a34a' : 'var(--text-light)');
+    wrap.innerHTML = `
+      <div class="daily-summary-main">
+        🔥 <strong>${total}</strong>kcal
+        <span style="font-weight:500; font-size:0.8rem; color:${pctColor}">· ${pct}% target</span>
+      </div>
+      <div class="daily-summary-macros">
+        <span>🥩 ${protein}g</span>
+        <span>🍚 ${carbs}g</span>
+        <span>🥑 ${fat}g</span>
+        ${missing ? `<span class="daily-summary-warn">⚠️ ${missing} belum dianalisis</span>` : ''}
+      </div>
+    `;
+  }
+
+  function renderWeekNav() {
+    document.getElementById('weekLabel').innerHTML =
+      `<span>${fmtWeekRange(currentWeekMonday)}</span>`;
+    const todayMonday = mondayOf(new Date());
+    const onCurrent = isSameDay(currentWeekMonday, todayMonday);
+    document.getElementById('weekToday').classList.toggle('hidden', onCurrent);
+  }
+
+  function renderDayTabs() {
+    const wrap = document.getElementById('dayTabs');
+    wrap.innerHTML = '';
+    const today = new Date();
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(currentWeekMonday, i);
+      const iso = isoOf(date);
+      const btn = document.createElement('button');
+      btn.className = 'day-tab';
+      if (iso === currentDayIso) btn.classList.add('active');
+      if (isSameDay(date, today)) btn.classList.add('today');
+      if (dayHasMenu(iso)) btn.classList.add('has-menu');
+      btn.innerHTML = `
+        <span class="day-name">${DAY_SHORT[i]}</span>
+        <span class="day-date">${date.getDate()}</span>
+      `;
+      btn.onclick = () => { currentDayIso = iso; render(); };
+      wrap.appendChild(btn);
+    }
+  }
+
+  function renderMeals() {
+    const wrap = document.getElementById('meals');
+    wrap.innerHTML = '';
+
+    // If currentDayIso is outside current week, fall back to monday
+    const curDate = dateOf(currentDayIso);
+    if (curDate < currentWeekMonday || curDate > addDays(currentWeekMonday, 6)) {
+      currentDayIso = isoOf(currentWeekMonday);
+    }
+
+    if (mealConfig.length === 0) {
+      wrap.innerHTML = `<div class="empty-state"><div class="icon">🍽️</div><h3>Tiada sesi makan</h3><p>Tekan "+ Tambah Sesi Makan" untuk mula</p></div>`;
+      return;
+    }
+
+    mealConfig.forEach((meal, idx) => {
+      const section = document.createElement('div');
+      section.className = 'meal-section';
+      const slots = getSlots(currentDayIso, meal.key);
+      section.innerHTML = `
+        <div class="meal-header">
+          <div class="meal-title">
+            <div class="meal-icon">${meal.icon || '🍽️'}</div>
+            <span class="meal-title-text">${escapeHtml(meal.label)}</span>
+          </div>
+          <div class="meal-header-actions">
+            <button class="btn btn-icon-sm" data-edit-session title="Edit sesi">⚙️</button>
+            <button class="btn btn-primary" data-add>+ Tambah</button>
+          </div>
+        </div>
+        <div class="menu-list"></div>
+      `;
+      section.querySelector('[data-add]').onclick = () => openPicker(currentDayIso, meal.key);
+      section.querySelector('[data-edit-session]').onclick = () => openSessionEdit(meal.key);
+      const list = section.querySelector('.menu-list');
+      if (slots.length === 0) {
+        list.innerHTML = `<div class="empty-meal">Belum ada menu untuk ${escapeHtml(meal.label).toLowerCase()}</div>`;
+      } else {
+        slots.forEach(slot => {
+          const resipi = resipiBank[slot.resipiId];
+          if (!resipi) return;
+          list.appendChild(renderMenuCard(slot, resipi, meal.key));
+        });
+      }
+      wrap.appendChild(section);
+    });
+  }
+
+  function renderMenuCard(slot, resipi, mealKey) {
+    const card = document.createElement('div');
+    card.className = 'menu-card';
+    const imgHtml = resipi.image
+      ? `<img class="menu-card-image" src="${resipi.image}" alt="${escapeHtml(resipi.name)}" />`
+      : '';
+    const videoBadge = resipi.video
+      ? `<a href="${escapeHtml(resipi.video)}" target="_blank" rel="noopener" class="badge video">▶️ Video</a>`
+      : '';
+    const ingrCount = resipi.ingredients ? resipi.ingredients.split('\n').filter(l => l.trim()).length : 0;
+    const calBadge = resipi.nutrition
+      ? `<span class="badge calorie-badge">🔥 ${resipi.nutrition.perServing} kcal</span>`
+      : '';
+    card.innerHTML = `
+      ${imgHtml}
+      <div class="menu-card-body">
+        <div class="menu-card-name">${escapeHtml(resipi.name)}</div>
+        <div class="menu-card-meta">
+          ${calBadge}
+          ${videoBadge}
+          ${ingrCount ? `<span class="badge">🛒 ${ingrCount} bahan</span>` : ''}
+        </div>
+        <div class="menu-card-actions">
+          <button class="btn btn-secondary" data-act="view">Lihat</button>
+          <button class="btn btn-whatsapp" data-act="share">📱 Share</button>
+          <button class="btn btn-ghost" data-act="remove" title="Buang">🗑️</button>
+        </div>
+      </div>
+    `;
+    card.querySelector('[data-act="view"]').onclick = () => openDetail(resipi);
+    card.querySelector('[data-act="share"]').onclick = () => shareWhatsApp(resipi);
+    card.querySelector('[data-act="remove"]').onclick = () => removeSlot(currentDayIso, mealKey, slot.slotId);
+    return card;
+  }
+
+  function renderBank() {
+    const grid = document.getElementById('bankGrid');
+    const all = Object.values(resipiBank);
+    const filtered = bankSearchTerm
+      ? all.filter(r => r.name.toLowerCase().includes(bankSearchTerm.toLowerCase()))
+      : all;
+    filtered.sort((a, b) => a.name.localeCompare(b.name, 'ms'));
+
+    if (all.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1">
+          <div class="icon">📚</div>
+          <h3>Bank Resipi kosong</h3>
+          <p>Tambah resipi baru untuk mula simpan koleksi anda</p>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="openResipiEdit()">+ Tambah Resipi Pertama</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1"><div class="icon">🔍</div><p>Tiada resipi sepadan</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    filtered.forEach(r => grid.appendChild(renderBankCard(r)));
+  }
+
+  function renderBankCard(resipi) {
+    const card = document.createElement('div');
+    card.className = 'bank-card';
+    const uses = countResipiUses(resipi.id);
+    const imgHtml = resipi.image
+      ? `<img class="bank-card-image" src="${resipi.image}" alt="${escapeHtml(resipi.name)}" />`
+      : `<div class="bank-card-image placeholder">🍽️</div>`;
+    card.innerHTML = `
+      ${imgHtml}
+      <div class="bank-card-body">
+        <div class="bank-card-name">${escapeHtml(resipi.name)}</div>
+        <div class="menu-card-meta">
+          ${uses ? `<span class="badge uses">📅 ${uses}x</span>` : ''}
+          ${resipi.video ? `<span class="badge video">▶️</span>` : ''}
+        </div>
+        <div class="bank-card-actions">
+          <button class="btn btn-secondary" data-act="view">Lihat</button>
+          <button class="btn btn-ghost" data-act="edit">✏️</button>
+          <button class="btn btn-ghost" data-act="delete">🗑️</button>
+        </div>
+      </div>
+    `;
+    card.querySelector('[data-act="view"]').onclick = () => openDetail(resipi);
+    card.querySelector('[data-act="edit"]').onclick = () => openResipiEdit(resipi.id);
+    card.querySelector('[data-act="delete"]').onclick = () => deleteResipi(resipi.id);
+    return card;
+  }
+
+  // ===== Picker =====
+  function openPicker(iso, mealKey) {
+    pickerTarget = { iso, meal: mealKey };
+    pickerSearchTerm = '';
+    document.getElementById('pickerSearch').value = '';
+    const meal = mealConfig.find(m => m.key === mealKey);
+    const date = dateOf(iso);
+    const title = `${DAY_NAMES[(date.getDay() + 6) % 7]} ${date.getDate()} ${MONTH_SHORT[date.getMonth()]} · ${meal?.label || ''}`;
+    document.getElementById('pickerTitle').textContent = title;
+    renderPickerList();
+    document.getElementById('pickerModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePicker() {
+    document.getElementById('pickerModal').classList.remove('show');
+    document.body.style.overflow = '';
+    pickerTarget = null;
+  }
+
+  function renderPickerList() {
+    const list = document.getElementById('pickerList');
+    const all = Object.values(resipiBank);
+    const filtered = pickerSearchTerm
+      ? all.filter(r => r.name.toLowerCase().includes(pickerSearchTerm.toLowerCase()))
+      : all;
+    filtered.sort((a, b) => a.name.localeCompare(b.name, 'ms'));
+
+    if (all.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">📚</div><p>Bank Resipi kosong. Tekan "+ Resipi Baru".</p></div>`;
+      return;
+    }
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state"><p>Tiada resipi sepadan</p></div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    filtered.forEach(r => {
+      const item = document.createElement('div');
+      item.className = 'picker-item';
+      const thumb = r.image
+        ? `<img class="picker-thumb" src="${r.image}" alt="" />`
+        : `<div class="picker-thumb">🍽️</div>`;
+      const ingrCount = r.ingredients ? r.ingredients.split('\n').filter(l => l.trim()).length : 0;
+      item.innerHTML = `
+        ${thumb}
+        <div class="picker-info">
+          <div class="picker-name">${escapeHtml(r.name)}</div>
+          <div class="picker-meta">${ingrCount ? `${ingrCount} bahan` : 'Tiada bahan'}${r.video ? ' • Ada video' : ''}</div>
+        </div>
+        <div class="picker-add">+</div>
+      `;
+      item.onclick = () => addResipiToSlot(r.id);
+      list.appendChild(item);
+    });
+  }
+
+  function addResipiToSlot(resipiId) {
+    if (!pickerTarget) return;
+    const { iso, meal } = pickerTarget;
+    ensureDay(iso);
+    if (!state[iso][meal]) state[iso][meal] = [];
+    state[iso][meal].push({ slotId: genId('s'), resipiId });
+    saveAll();
+    closePicker();
+    render();
+    showToast(`✅ "${resipiBank[resipiId].name}" ditambah`);
+  }
+
+  function removeSlot(iso, mealKey, slotId) {
+    if (!confirm('Buang menu ini?\n(Resipi masih ada dalam Bank Resipi)')) return;
+    if (state[iso] && state[iso][mealKey]) {
+      state[iso][mealKey] = state[iso][mealKey].filter(s => s.slotId !== slotId);
+      if (state[iso][mealKey].length === 0) delete state[iso][mealKey];
+      if (Object.keys(state[iso]).length === 0) delete state[iso];
+    }
+    saveAll();
+    render();
+    showToast('🗑️ Menu dibuang');
+  }
+
+  // ===== Resipi Edit =====
+  function openResipiEdit(id) {
+    editingResipi = { id };
+    currentImageData = null;
+    document.getElementById('resipiForm').reset();
+    const prev = document.getElementById('imagePreview');
+    prev.style.backgroundImage = '';
+    prev.classList.remove('has-image');
+    prev.innerHTML = '📷 Klik untuk pilih gambar';
+
+    if (id && resipiBank[id]) {
+      const r = resipiBank[id];
+      document.getElementById('editTitle').textContent = 'Edit Resipi';
+      document.getElementById('resipiName').value = r.name || '';
+      document.getElementById('resipiVideo').value = r.video || '';
+      document.getElementById('resipiServings').value = r.servings || '';
+      document.getElementById('resipiIngredients').value = r.ingredients || '';
+      document.getElementById('resipiSteps').value = r.steps || '';
+      if (r.image) {
+        currentImageData = r.image;
+        prev.style.backgroundImage = `url(${r.image})`;
+        prev.classList.add('has-image');
+        prev.innerHTML = '';
+      }
+    } else {
+      document.getElementById('editTitle').textContent = 'Tambah Resipi';
+    }
+    document.getElementById('editModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function openResipiEditFromPicker() {
+    openResipiEdit(null);
+    editingResipi.fromPicker = true;
+  }
+
+  function closeEdit() {
+    document.getElementById('editModal').classList.remove('show');
+    if (!pickerTarget) document.body.style.overflow = '';
+    editingResipi = null;
+    currentImageData = null;
+  }
+
+  document.getElementById('imagePreview').onclick = () => document.getElementById('resipiImage').click();
+  document.getElementById('resipiImage').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, 1000, 0.8).then(dataUrl => {
+      currentImageData = dataUrl;
+      const prev = document.getElementById('imagePreview');
+      prev.style.backgroundImage = `url(${dataUrl})`;
+      prev.classList.add('has-image');
+      prev.innerHTML = '';
+    });
+  };
+
+  function compressImage(file, maxSize, quality) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            const ratio = Math.min(maxSize / width, maxSize / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('resipiForm').onsubmit = (e) => {
+    e.preventDefault();
+    if (!editingResipi) return;
+    const id = editingResipi.id || genId('r');
+    const servingsVal = parseInt(document.getElementById('resipiServings').value);
+    const existing = resipiBank[id];
+    const data = {
+      id,
+      name: document.getElementById('resipiName').value.trim(),
+      video: document.getElementById('resipiVideo').value.trim(),
+      servings: servingsVal > 0 ? servingsVal : null,
+      ingredients: document.getElementById('resipiIngredients').value.trim(),
+      steps: document.getElementById('resipiSteps').value.trim(),
+      image: currentImageData,
+      nutrition: existing?.nutrition || null,
+      createdAt: existing?.createdAt || Date.now()
+    };
+    // Invalidate nutrition if ingredients changed
+    if (existing && existing.nutrition && existing.ingredients !== data.ingredients) {
+      data.nutrition = null;
+    }
+    const wasEditing = !!editingResipi.id;
+    const fromPicker = editingResipi.fromPicker;
+    resipiBank[id] = data;
+    saveAll();
+    closeEdit();
+
+    if (fromPicker && pickerTarget) {
+      addResipiToSlot(id);
+    } else {
+      render();
+      showToast(wasEditing ? '✅ Resipi dikemaskini' : '✅ Resipi disimpan');
+    }
+  };
+
+  function deleteResipi(id) {
+    const r = resipiBank[id];
+    if (!r) return;
+    const uses = countResipiUses(id);
+    const msg = uses
+      ? `Padam "${r.name}"?\nResipi ini digunakan ${uses} kali - semua akan dibuang.`
+      : `Padam "${r.name}"?`;
+    if (!confirm(msg)) return;
+    Object.keys(state).forEach(iso => {
+      Object.keys(state[iso]).forEach(mealKey => {
+        state[iso][mealKey] = state[iso][mealKey].filter(s => s.resipiId !== id);
+        if (state[iso][mealKey].length === 0) delete state[iso][mealKey];
+      });
+      if (Object.keys(state[iso]).length === 0) delete state[iso];
+    });
+    delete resipiBank[id];
+    saveAll();
+    render();
+    showToast('🗑️ Resipi dipadam');
+  }
+
+  // ===== Session (Meal) Edit =====
+  function openSessionEdit(key) {
+    editingSession = key ? { key } : null;
+    const form = document.getElementById('sessionForm');
+    form.reset();
+    renderEmojiPicker();
+    if (key) {
+      const m = mealConfig.find(x => x.key === key);
+      if (m) {
+        document.getElementById('sessionTitle').textContent = 'Edit Sesi Makan';
+        document.getElementById('sessionLabel').value = m.label;
+        document.getElementById('sessionIcon').value = m.icon || '';
+        document.getElementById('deleteSessionBtn').style.display = '';
+        selectEmojiPicker(m.icon);
+      }
+    } else {
+      document.getElementById('sessionTitle').textContent = 'Tambah Sesi Makan';
+      document.getElementById('deleteSessionBtn').style.display = 'none';
+    }
+    document.getElementById('sessionModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSessionEdit() {
+    document.getElementById('sessionModal').classList.remove('show');
+    document.body.style.overflow = '';
+    editingSession = null;
+  }
+
+  function renderEmojiPicker() {
+    const wrap = document.getElementById('emojiPicker');
+    wrap.innerHTML = '';
+    EMOJI_SUGGESTIONS.forEach(emoji => {
+      const el = document.createElement('span');
+      el.className = 'emoji-option';
+      el.textContent = emoji;
+      el.onclick = () => {
+        document.getElementById('sessionIcon').value = emoji;
+        selectEmojiPicker(emoji);
+      };
+      wrap.appendChild(el);
+    });
+  }
+  function selectEmojiPicker(emoji) {
+    document.querySelectorAll('.emoji-option').forEach(el => {
+      el.classList.toggle('selected', el.textContent === emoji);
+    });
+  }
+
+  document.getElementById('sessionForm').onsubmit = (e) => {
+    e.preventDefault();
+    const label = document.getElementById('sessionLabel').value.trim();
+    const icon = document.getElementById('sessionIcon').value.trim() || '🍽️';
+    if (!label) return;
+    if (editingSession?.key) {
+      const m = mealConfig.find(x => x.key === editingSession.key);
+      if (m) { m.label = label; m.icon = icon; }
+    } else {
+      let key = slugify(label);
+      let suffix = 1;
+      const allKeys = mealConfig.map(m => m.key);
+      while (allKeys.includes(key)) { key = slugify(label) + '-' + (++suffix); }
+      mealConfig.push({ key, label, icon });
+    }
+    saveAll();
+    closeSessionEdit();
+    render();
+    showToast(editingSession?.key ? '✅ Sesi dikemaskini' : '✅ Sesi ditambah');
+  };
+
+  document.getElementById('deleteSessionBtn').onclick = () => {
+    if (!editingSession?.key) return;
+    const m = mealConfig.find(x => x.key === editingSession.key);
+    if (!m) return;
+    let totalSlots = 0;
+    Object.values(state).forEach(day => {
+      if (day[m.key]) totalSlots += day[m.key].length;
+    });
+    const msg = totalSlots
+      ? `Padam sesi "${m.label}"?\n${totalSlots} menu dalam sesi ini akan dibuang.`
+      : `Padam sesi "${m.label}"?`;
+    if (!confirm(msg)) return;
+    mealConfig = mealConfig.filter(x => x.key !== m.key);
+    Object.keys(state).forEach(iso => {
+      delete state[iso][m.key];
+      if (Object.keys(state[iso]).length === 0) delete state[iso];
+    });
+    saveAll();
+    closeSessionEdit();
+    render();
+    showToast('🗑️ Sesi dipadam');
+  };
+
+  // ===== Detail =====
+  function openDetail(resipi) {
+    currentDetailResipi = resipi;
+    document.getElementById('detailName').textContent = resipi.name;
+    const img = document.getElementById('detailImage');
+    if (resipi.image) { img.src = resipi.image; img.style.display = 'block'; }
+    else { img.style.display = 'none'; }
+    const vid = document.getElementById('detailVideo');
+    if (resipi.video) { vid.href = resipi.video; vid.style.display = 'flex'; }
+    else { vid.style.display = 'none'; }
+    document.getElementById('detailIngredients').textContent = resipi.ingredients || '(Tiada bahan dimasukkan)';
+    document.getElementById('detailSteps').textContent = resipi.steps || '(Tiada cara masak)';
+    document.getElementById('shareWaBtn').onclick = () => shareWhatsApp(resipi);
+    renderCalorieSection(resipi);
+    document.getElementById('detailModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDetail() {
+    document.getElementById('detailModal').classList.remove('show');
+    document.body.style.overflow = '';
+    currentDetailResipi = null;
+  }
+
+  function shareWhatsApp(resipi) {
+    const lines = [];
+    lines.push(`🍽️ *${resipi.name}*`);
+    lines.push('');
+    if (resipi.ingredients) {
+      lines.push('🛒 *Bahan-bahan:*');
+      resipi.ingredients.split('\n').forEach(l => {
+        const t = l.trim();
+        if (t) lines.push(t.match(/^[-•*\d]/) ? t : `• ${t}`);
+      });
+      lines.push('');
+    }
+    if (resipi.steps) {
+      lines.push('👨‍🍳 *Cara Masak:*');
+      lines.push(resipi.steps);
+      lines.push('');
+    }
+    if (resipi.video) {
+      lines.push(`▶️ Video: ${resipi.video}`);
+      lines.push('');
+    }
+    lines.push('_Dihantar dari Menu Mingguan_');
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+  }
+
+  // ===== Shopping List =====
+  let shoppingFilter = { isoDates: new Set(), meals: new Set() };
+  let shoppingMode = 'flat';
+  let shoppingChecked = new Set();
+
+  function openShopping() {
+    shoppingFilter.isoDates = new Set();
+    for (let i = 0; i < 7; i++) {
+      shoppingFilter.isoDates.add(isoOf(addDays(currentWeekMonday, i)));
+    }
+    shoppingFilter.meals = new Set(mealConfig.map(m => m.key));
+    shoppingMode = 'flat';
+    shoppingChecked = new Set();
+    renderShoppingFilters();
+    renderShoppingList();
+    document.querySelectorAll('.mode-toggle button').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === shoppingMode);
+    });
+    document.getElementById('shoppingModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeShopping() {
+    document.getElementById('shoppingModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function setShoppingDays(mode) {
+    if (mode === 'all') {
+      shoppingFilter.isoDates = new Set();
+      for (let i = 0; i < 7; i++) {
+        shoppingFilter.isoDates.add(isoOf(addDays(currentWeekMonday, i)));
+      }
+    } else if (mode === 'none') {
+      shoppingFilter.isoDates = new Set();
+    } else if (mode === 'today') {
+      shoppingFilter.isoDates = new Set([isoOf(new Date())]);
+    }
+    renderShoppingFilters();
+    renderShoppingList();
+  }
+
+  function renderShoppingFilters() {
+    const daysWrap = document.getElementById('filterDays');
+    daysWrap.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(currentWeekMonday, i);
+      const iso = isoOf(date);
+      const chip = document.createElement('button');
+      chip.className = 'filter-chip' + (shoppingFilter.isoDates.has(iso) ? ' active' : '');
+      chip.textContent = `${DAY_SHORT[i]} ${date.getDate()}`;
+      chip.onclick = () => {
+        if (shoppingFilter.isoDates.has(iso)) shoppingFilter.isoDates.delete(iso);
+        else shoppingFilter.isoDates.add(iso);
+        renderShoppingFilters();
+        renderShoppingList();
+      };
+      daysWrap.appendChild(chip);
+    }
+
+    const mealsWrap = document.getElementById('filterMeals');
+    mealsWrap.innerHTML = '';
+    mealConfig.forEach(m => {
+      const chip = document.createElement('button');
+      chip.className = 'filter-chip' + (shoppingFilter.meals.has(m.key) ? ' active' : '');
+      chip.textContent = `${m.icon || ''} ${m.label}`.trim();
+      chip.onclick = () => {
+        if (shoppingFilter.meals.has(m.key)) shoppingFilter.meals.delete(m.key);
+        else shoppingFilter.meals.add(m.key);
+        renderShoppingFilters();
+        renderShoppingList();
+      };
+      mealsWrap.appendChild(chip);
+    });
+  }
+
+  function getShoppingData() {
+    const byMenu = {};
+    let totalMenus = 0;
+    [...shoppingFilter.isoDates].forEach(iso => {
+      const day = state[iso];
+      if (!day) return;
+      [...shoppingFilter.meals].forEach(mealKey => {
+        const slots = day[mealKey] || [];
+        slots.forEach(slot => {
+          const r = resipiBank[slot.resipiId];
+          if (!r || !r.ingredients) return;
+          const lines = r.ingredients.split('\n').map(l => l.trim()).filter(Boolean);
+          if (lines.length === 0) return;
+          if (!byMenu[r.name]) {
+            byMenu[r.name] = lines;
+            totalMenus++;
+          }
+        });
+      });
+    });
+    return { byMenu, totalMenus };
+  }
+
+  function renderShoppingList() {
+    const list = document.getElementById('shoppingList');
+    const summary = document.getElementById('shoppingSummary');
+    const { byMenu, totalMenus } = getShoppingData();
+
+    if (totalMenus === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">🛒</div><p>Tiada menu dipilih atau menu tidak ada bahan</p></div>`;
+      summary.textContent = '';
+      return;
+    }
+
+    if (shoppingMode === 'menu') {
+      list.innerHTML = '';
+      let totalItems = 0;
+      Object.entries(byMenu).forEach(([menuName, lines]) => {
+        totalItems += lines.length;
+        const grp = document.createElement('div');
+        grp.className = 'shopping-group';
+        grp.innerHTML = `<div class="shopping-group-title">🍽️ ${escapeHtml(menuName)}</div>`;
+        lines.forEach(line => {
+          const key = menuName + '||' + line;
+          const checked = shoppingChecked.has(key);
+          const item = document.createElement('label');
+          item.className = 'shopping-item' + (checked ? ' checked' : '');
+          item.innerHTML = `
+            <input type="checkbox" ${checked ? 'checked' : ''} />
+            <span class="shopping-text">${escapeHtml(line)}</span>
+          `;
+          item.querySelector('input').onchange = (e) => {
+            if (e.target.checked) shoppingChecked.add(key);
+            else shoppingChecked.delete(key);
+            item.classList.toggle('checked', e.target.checked);
+          };
+          grp.appendChild(item);
+        });
+        list.appendChild(grp);
+      });
+      summary.textContent = `${totalMenus} menu · ${totalItems} bahan`;
+    } else {
+      const counts = {};
+      Object.values(byMenu).forEach(lines => {
+        lines.forEach(line => { counts[line] = (counts[line] || 0) + 1; });
+      });
+      const allLines = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ms'));
+      list.innerHTML = '';
+      const grp = document.createElement('div');
+      grp.className = 'shopping-group';
+      allLines.forEach(line => {
+        const checked = shoppingChecked.has(line);
+        const item = document.createElement('label');
+        item.className = 'shopping-item' + (checked ? ' checked' : '');
+        const countBadge = counts[line] > 1 ? `<span class="shopping-count">×${counts[line]}</span>` : '';
+        item.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <span class="shopping-text">${escapeHtml(line)}</span>
+          ${countBadge}
+        `;
+        item.querySelector('input').onchange = (e) => {
+          if (e.target.checked) shoppingChecked.add(line);
+          else shoppingChecked.delete(line);
+          item.classList.toggle('checked', e.target.checked);
+        };
+        grp.appendChild(item);
+      });
+      list.appendChild(grp);
+      summary.textContent = `${totalMenus} menu · ${allLines.length} bahan unik`;
+    }
+  }
+
+  function buildShoppingText() {
+    const { byMenu } = getShoppingData();
+    const lines = [];
+    lines.push('🛒 *SENARAI BELI-BELAH*');
+    const dates = [...shoppingFilter.isoDates].sort();
+    if (dates.length) {
+      const first = dateOf(dates[0]);
+      const last = dateOf(dates[dates.length - 1]);
+      const range = dates.length === 1
+        ? `${first.getDate()} ${MONTH_SHORT[first.getMonth()]} ${first.getFullYear()}`
+        : `${first.getDate()} ${MONTH_SHORT[first.getMonth()]} – ${last.getDate()} ${MONTH_SHORT[last.getMonth()]} ${last.getFullYear()}`;
+      lines.push(`_${range}_`);
+    }
+    lines.push('');
+
+    if (shoppingMode === 'menu') {
+      Object.entries(byMenu).forEach(([menuName, ingr]) => {
+        lines.push(`🍽️ *${menuName}*`);
+        ingr.forEach(l => {
+          const key = menuName + '||' + l;
+          if (shoppingChecked.has(key)) return;
+          lines.push(l.match(/^[-•*\d]/) ? l : `• ${l}`);
+        });
+        lines.push('');
+      });
+    } else {
+      const counts = {};
+      Object.values(byMenu).forEach(items => items.forEach(l => counts[l] = (counts[l] || 0) + 1));
+      Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ms')).forEach(l => {
+        if (shoppingChecked.has(l)) return;
+        const suffix = counts[l] > 1 ? ` (×${counts[l]})` : '';
+        lines.push((l.match(/^[-•*\d]/) ? l : `• ${l}`) + suffix);
+      });
+      lines.push('');
+    }
+
+    lines.push('_Dijana dari Menu Mingguan_');
+    return lines.join('\n');
+  }
+
+  function shareShoppingWA() {
+    window.open(`https://wa.me/?text=${encodeURIComponent(buildShoppingText())}`, '_blank');
+  }
+  function copyShoppingList() {
+    const text = buildShoppingText();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('📋 Senarai disalin'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 Senarai disalin');
+    }
+  }
+
+  // ===== Settings =====
+  function openSettings() {
+    document.getElementById('apiKeyInput').value = settings.apiKey || '';
+    document.getElementById('defaultServingsInput').value = settings.defaultServings || 4;
+    document.getElementById('dailyTargetInput').value = settings.dailyTarget || 2000;
+    document.getElementById('settingsModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  function saveSettings() {
+    settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+    settings.defaultServings = parseInt(document.getElementById('defaultServingsInput').value) || 4;
+    settings.dailyTarget = parseInt(document.getElementById('dailyTargetInput').value) || 2000;
+    saveAll();
+    closeSettings();
+    if (currentDetailResipi) renderCalorieSection(currentDetailResipi);
+    renderDailySummary();
+    showToast('✅ Tetapan disimpan');
+  }
+
+  // ===== AI Calorie =====
+  function renderCalorieSection(resipi) {
+    const section = document.getElementById('calorieSection');
+    if (!section) return;
+
+    if (!settings.apiKey) {
+      section.innerHTML = `
+        <div class="calorie-empty">
+          <div class="icon-big">🔑</div>
+          <p>Set Claude API key untuk aktifkan analisis kalori AI</p>
+          <button class="btn btn-primary" onclick="openSettings()">⚙️ Buka Tetapan</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (!resipi.nutrition) {
+      const defaultServings = resipi.servings || settings.defaultServings || 4;
+      section.innerHTML = `
+        <div class="calorie-empty">
+          <div class="icon-big">🔥</div>
+          <p>Kalori belum dianalisis</p>
+          <div class="servings-input">
+            <span>Untuk</span>
+            <input type="number" id="calorieServings" min="1" max="50" value="${defaultServings}" />
+            <span>orang</span>
+          </div>
+          <br/>
+          <button class="btn btn-primary" id="analyzeBtn">🔥 Anggar Kalori dengan AI</button>
+        </div>
+      `;
+      section.querySelector('#analyzeBtn').onclick = () => {
+        const servings = parseInt(section.querySelector('#calorieServings').value) || defaultServings;
+        analyzeCalories(resipi.id, servings);
+      };
+      return;
+    }
+
+    const n = resipi.nutrition;
+    const totalMacros = (n.protein || 0) + (n.carbs || 0) + (n.fat || 0);
+    const pPct = totalMacros ? Math.round(n.protein / totalMacros * 100) : 0;
+    const cPct = totalMacros ? Math.round(n.carbs / totalMacros * 100) : 0;
+    const fPct = totalMacros ? Math.round(n.fat / totalMacros * 100) : 0;
+
+    section.innerHTML = `
+      <div class="calorie-display">
+        <div class="calorie-big">
+          <span class="num">${n.perServing}</span><span class="unit">kcal / hidangan</span>
+        </div>
+        <div class="calorie-meta">Untuk ${n.servings || resipi.servings || '?'} hidangan · Total ${n.totalCalories} kcal</div>
+        <div class="macro-row">
+          <span class="macro-label">🥩 Protein</span>
+          <div class="macro-bar"><div class="macro-bar-fill protein" style="width:${pPct}%"></div></div>
+          <span class="macro-value">${n.protein || 0}g</span>
+        </div>
+        <div class="macro-row">
+          <span class="macro-label">🍚 Karbo</span>
+          <div class="macro-bar"><div class="macro-bar-fill carbs" style="width:${cPct}%"></div></div>
+          <span class="macro-value">${n.carbs || 0}g</span>
+        </div>
+        <div class="macro-row">
+          <span class="macro-label">🥑 Lemak</span>
+          <div class="macro-bar"><div class="macro-bar-fill fat" style="width:${fPct}%"></div></div>
+          <span class="macro-value">${n.fat || 0}g</span>
+        </div>
+        ${n.notes ? `<div class="calorie-notes">💡 ${escapeHtml(n.notes)}</div>` : ''}
+        <div class="calorie-actions">
+          <button class="btn btn-secondary" id="reanalyzeBtn">🔄 Analisis Semula</button>
+        </div>
+      </div>
+    `;
+    section.querySelector('#reanalyzeBtn').onclick = () => {
+      const servings = n.servings || resipi.servings || settings.defaultServings;
+      analyzeCalories(resipi.id, servings);
+    };
+  }
+
+  async function analyzeCalories(resipiId, servings) {
+    const resipi = resipiBank[resipiId];
+    if (!resipi) return;
+    if (!settings.apiKey) {
+      if (confirm('API key belum di-set. Buka tetapan?')) openSettings();
+      return;
+    }
+    if (!resipi.ingredients || !resipi.ingredients.trim()) {
+      alert('Resipi tiada bahan untuk dianalisis. Tambah bahan-bahan dulu.');
+      return;
+    }
+
+    const section = document.getElementById('calorieSection');
+    if (section) {
+      section.innerHTML = `<div class="calorie-empty"><div class="spinner"></div><p>AI sedang menganalisis... 🤖</p></div>`;
+    }
+
+    const prompt = `Anggar kalori dan makro untuk resipi Malaysia berikut. Gunakan pengetahuan nilai pemakanan makanan tempatan.
+
+Nama: ${resipi.name}
+Bilangan hidangan: ${servings}
+
+Bahan-bahan:
+${resipi.ingredients}
+
+${resipi.steps ? `Cara masak (untuk konteks kaedah memasak):\n${resipi.steps}` : ''}
+
+Balas HANYA dengan JSON valid (tanpa markdown, tanpa penjelasan, tanpa code block). Format wajib:
+{"totalCalories": <int kcal seluruh resipi>, "perServing": <int kcal per hidangan>, "protein": <int gram per hidangan>, "carbs": <int gram per hidangan>, "fat": <int gram per hidangan>, "notes": "<note pendek dalam Bahasa Malaysia, max 100 aksara>"}`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': settings.apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: AI_MODEL,
+          max_tokens: 400,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        const msg = err?.error?.message || `HTTP ${response.status}`;
+        throw new Error(msg);
+      }
+
+      const data = await response.json();
+      const text = data?.content?.[0]?.text || '';
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Tidak dapat baca jawapan AI');
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      resipi.nutrition = {
+        totalCalories: Math.round(parsed.totalCalories) || 0,
+        perServing: Math.round(parsed.perServing) || 0,
+        protein: Math.round(parsed.protein) || 0,
+        carbs: Math.round(parsed.carbs) || 0,
+        fat: Math.round(parsed.fat) || 0,
+        notes: String(parsed.notes || '').slice(0, 200),
+        servings: servings,
+        analyzedAt: Date.now()
+      };
+      resipi.servings = servings;
+      saveAll();
+      renderCalorieSection(resipi);
+      if (currentView === 'mingguan') { renderMeals(); renderDailySummary(); }
+      else renderBank();
+      showToast('✅ Kalori dikira');
+    } catch (e) {
+      console.error('AI error:', e);
+      renderCalorieSection(resipi);
+      alert('Gagal kira kalori:\n' + e.message + '\n\nSemak API key di Tetapan.');
+    }
+  }
+
+  // ===== Helpers =====
+  function escapeHtml(s) {
+    if (s === undefined || s === null) return '';
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ===== Event bindings =====
+  document.querySelectorAll('.main-tab').forEach(b => {
+    b.onclick = () => switchView(b.dataset.view);
+  });
+
+  document.getElementById('weekPrev').onclick = () => {
+    currentWeekMonday = addDays(currentWeekMonday, -7);
+    const newDate = addDays(dateOf(currentDayIso), -7);
+    currentDayIso = isoOf(newDate);
+    render();
+  };
+  document.getElementById('weekNext').onclick = () => {
+    currentWeekMonday = addDays(currentWeekMonday, 7);
+    const newDate = addDays(dateOf(currentDayIso), 7);
+    currentDayIso = isoOf(newDate);
+    render();
+  };
+  document.getElementById('weekToday').onclick = () => {
+    currentWeekMonday = mondayOf(new Date());
+    currentDayIso = isoOf(new Date());
+    render();
+  };
+
+  document.getElementById('bankSearch').oninput = (e) => {
+    bankSearchTerm = e.target.value;
+    renderBank();
+  };
+
+  document.getElementById('pickerSearch').oninput = (e) => {
+    pickerSearchTerm = e.target.value;
+    renderPickerList();
+  };
+
+  document.getElementById('sessionIcon').oninput = (e) => {
+    selectEmojiPicker(e.target.value);
+  };
+
+  ['pickerModal','editModal','detailModal','shoppingModal','sessionModal','settingsModal'].forEach(id => {
+    document.getElementById(id).onclick = (e) => {
+      if (e.target.id === id) {
+        if (id === 'pickerModal') closePicker();
+        else if (id === 'editModal') closeEdit();
+        else if (id === 'detailModal') closeDetail();
+        else if (id === 'shoppingModal') closeShopping();
+        else if (id === 'sessionModal') closeSessionEdit();
+        else if (id === 'settingsModal') closeSettings();
+      }
+    };
+  });
+
+  document.querySelectorAll('.mode-toggle button').forEach(b => {
+    b.onclick = () => {
+      shoppingMode = b.dataset.mode;
+      document.querySelectorAll('.mode-toggle button').forEach(x => {
+        x.classList.toggle('active', x.dataset.mode === shoppingMode);
+      });
+      renderShoppingList();
+    };
+  });
+
+  loadAll();
+  render();
+
+  // Register service worker for offline support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+        console.warn('SW registration failed:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
